@@ -1,6 +1,8 @@
 document.addEventListener("DOMContentLoaded", () => {
   const form = document.getElementById("class-form");
   const submit = form.querySelector('button[type="submit"]');
+  const demo = document.getElementById("rain-demo");
+  const resultPanel = document.getElementById("result");
   const clear = document.getElementById("clear-history");
   const errorMessage = document.getElementById("app-error");
 
@@ -18,20 +20,39 @@ document.addEventListener("DOMContentLoaded", () => {
   App.ui.bindSliderLabels(form);
   refreshHistory().catch(showError);
 
+  demo.addEventListener("click", () => {
+    const rainyDay = { attendance: 40, importance: 9, strictness: 8, sleepHours: 3, distanceKm: 28 };
+    for (const [name, value] of Object.entries(rainyDay)) {
+      const input = form.elements.namedItem(name);
+      input.value = value;
+      input.dispatchEvent(new Event("input"));
+    }
+    form.elements.namedItem("weather").value = "3";
+    form.requestSubmit();
+  });
+
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     if (submit.disabled) return;
     submit.disabled = true;
+    demo.disabled = true;
     errorMessage.hidden = true;
     try {
       const record = await App.api.decide(App.ui.readSituation(form));
       App.ui.showResult(record);
       await refreshHistory();
-      document.getElementById("result").scrollIntoView({ block: "nearest" });
+      resultPanel.scrollIntoView({ block: "nearest" });
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        resultPanel.animate(
+          [{ transform: "translateY(8px)", opacity: 0.65 }, { transform: "translateY(0)", opacity: 1 }],
+          { duration: 220, easing: "ease-out" }
+        );
+      }
     } catch (error) {
       showError(error);
     } finally {
       submit.disabled = false;
+      demo.disabled = false;
     }
   });
 

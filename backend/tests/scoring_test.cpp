@@ -33,6 +33,21 @@ int main() {
         }
     }
 
+    // Repeated checks should keep the verdict and vary the message.
+    for (const auto& test : cases) {
+        Record previous = decide(test.input);
+        for (int attempt = 0; attempt < 12; ++attempt) {
+            const Record current = decide(test.input);
+            if (current.score != previous.score || current.type != previous.type ||
+                current.reason == previous.reason) {
+                std::cerr << "FAIL message rotation for " << test.name << '\n';
+                ++failures;
+                break;
+            }
+            previous = current;
+        }
+    }
+
     if (failures) return 1;
-    std::cout << "All six scoring tests passed.\n";
+    std::cout << "All six scoring cases and message rotation passed.\n";
 }

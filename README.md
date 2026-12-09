@@ -6,9 +6,11 @@ A C++ course project for students weighing attendance against class importance, 
 
 ## Try an example
 
-Enter **40% attendance**, **9/10 class importance**, **8/10 instructor strictness**, **3 hours of sleep**, **28 km**, and **Rainy**. The weighted score is 49. Since attendance is below 75%, the app displays **GO** and raises the Go-meter to **60/100**.
+Select **Try the rainy-day example** to run this scenario, or enter **40% attendance**, **9/10 class importance**, **8/10 instructor strictness**, **3 hours of sleep**, **28 km**, and **Rainy**. The weighted score is 49. Since attendance is below 75%, the app displays **GO** and raises the Go-meter to **60/100**.
 
 ![The live app showing the example inputs and a GO verdict at 60 out of 100](docs/demo.webp)
+
+Click **Should I go today?** again to get a different line for the same verdict. Both versions use the C++ message bank in [`lines.cpp`](backend/src/lines.cpp).
 
 ## Run locally
 

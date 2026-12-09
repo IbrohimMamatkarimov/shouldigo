@@ -20,6 +20,7 @@ App.api = (function () {
   let sessionHistory = [];
   let storageAvailable = true;
   let modulePromise;
+  const lastReasonByVerdict = new Map();
 
   async function request(method, url, body) {
     const response = await fetch(url, { method, body });
@@ -64,7 +65,7 @@ App.api = (function () {
   }
 
   async function loadScoringModule() {
-    const response = await fetch("assets/decision.wasm?v=2");
+    const response = await fetch("assets/decision.wasm?v=3");
     if (!response.ok) throw new Error("Couldn’t load the score calculator. Try refreshing the page.");
     const { instance } = await WebAssembly.instantiate(await response.arrayBuffer());
     return instance.exports;
@@ -88,12 +89,19 @@ App.api = (function () {
     const packed = scoring.decide_for_browser(...values);
     const verdictCode = Math.floor(packed / 101);
     const [type, verdict] = outcomes[verdictCode];
-    const index = Math.floor(Math.random() * 0x1000000);
-    const pointer = scoring.message_for_browser(verdictCode, index);
+    const decoder = new TextDecoder();
     const memory = new Uint8Array(scoring.memory.buffer);
-    const reason = new TextDecoder().decode(memory.subarray(pointer, memory.indexOf(0, pointer)));
+    const messages = Array.from({ length: scoring.message_count_for_browser(verdictCode) }, (_, index) => {
+      const pointer = scoring.message_for_browser(verdictCode, index);
+      return decoder.decode(memory.subarray(pointer, memory.indexOf(0, pointer)));
+    });
+    const history = readHistory();
+    const previous = lastReasonByVerdict.get(verdictCode) ?? history.at(-1)?.reason;
+    const choices = messages.length > 1 ? messages.filter((message) => message !== previous) : messages;
+    const reason = choices[Math.floor(Math.random() * choices.length)];
+    lastReasonByVerdict.set(verdictCode, reason);
     const record = { score: packed % 101, type, verdict, reason };
-    writeHistory([...readHistory(), record].slice(-historyLimit));
+    writeHistory([...history, record].slice(-historyLimit));
     return record;
   }
 

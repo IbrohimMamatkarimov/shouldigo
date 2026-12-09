@@ -46,6 +46,17 @@ h1 {
 }
 h1 em { color: #9d4b31; }
 .intro p { max-width: 34ch; margin: 20px 0 22px; font-size: 1.12rem; color: var(--muted); }
+.demo-btn {
+  padding: 7px 13px;
+  margin: 0 0 12px;
+  color: var(--accent);
+  border: 1px solid #9eaf9e;
+  border-radius: 999px;
+  background: transparent;
+  font-weight: 650;
+}
+.demo-btn:hover:not(:disabled) { background: #e6eddf; }
+.demo-btn span { margin-right: 4px; color: #9d4b31; }
 .intro img { display: block; width: 100%; height: auto; }
 .card {
   padding: clamp(18px, 3vw, 29px);
