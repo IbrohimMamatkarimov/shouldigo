@@ -44,7 +44,7 @@ The tests call the native C++ functions directly. They check the attendance over
 
 The program checks the inputs, calculates a score, applies the attendance rule, and saves the verdict. At 75% attendance or higher, scores of 50 and up give GO, 35–49 give MAYBE, and scores below 35 give SKIP.
 
-The local server saves history in `backend/verdict_history.txt`. On Vercel, C++ runs in the browser as WebAssembly and verdict history stays in that browser. If you change the scoring rules, rebuild `frontend/assets/decision.wasm` with `make -C backend wasm` using Clang and LLD.
+The local server saves history in `backend/verdict_history.txt`. On Vercel, C++ runs in the browser as WebAssembly and verdict history stays in that browser. If you change the scoring rules or the original messages in `backend/src/lines.cpp`, rebuild `frontend/assets/decision.wasm` with `make -C backend wasm` using Clang and LLD.
 
 ## Credits
 

@@ -24,8 +24,8 @@ test: $(TEST)
 
 wasm:
 	$(WASM_CXX) --target=wasm32 -std=c++17 -Oz -ffp-contract=off -nostdlib \
-		-Wl,--no-entry -Wl,--export=decide_for_browser -Wl,--strip-all \
-		../web/decision.cpp -o ../frontend/assets/decision.wasm
+		-Wl,--no-entry -Wl,--export=decide_for_browser -Wl,--export=message_for_browser -Wl,--strip-all \
+		../web/decision.cpp src/lines.cpp -o ../frontend/assets/decision.wasm
 
 clean:
 	rm -f $(APP) $(TEST)

@@ -10,10 +10,10 @@ App.api = (function () {
     ["weather", "weather", 1, 5, true]
   ];
   const outcomes = [
-    ["go", "Go to class.", "Your answers put attending at 50 points or higher."],
-    ["maybe", "Maybe.", "The score is close. Check what you’d miss before deciding."],
-    ["skip", "Consider skipping.", "The score is low. Check your course rules and make a plan to catch up."],
-    ["go", "Go to class.", "Your attendance is below 75%, so the attendance rule takes priority."]
+    ["go", "Go to class."],
+    ["maybe", "Maybe."],
+    ["skip", "Consider skipping."],
+    ["go", "Go to class."]
   ];
   const storageKey = "class-act.history.v1";
   const historyLimit = 100;
@@ -64,10 +64,10 @@ App.api = (function () {
   }
 
   async function loadScoringModule() {
-    const response = await fetch("assets/decision.wasm");
+    const response = await fetch("assets/decision.wasm?v=2");
     if (!response.ok) throw new Error("Couldn’t load the score calculator. Try refreshing the page.");
     const { instance } = await WebAssembly.instantiate(await response.arrayBuffer());
-    return instance.exports.decide_for_browser;
+    return instance.exports;
   }
 
   async function decideInBrowser(situation) {
@@ -84,9 +84,14 @@ App.api = (function () {
       modulePromise = undefined;
       throw error;
     });
-    const calculate = await modulePromise;
-    const packed = calculate(...values);
-    const [type, verdict, reason] = outcomes[Math.floor(packed / 101)];
+    const scoring = await modulePromise;
+    const packed = scoring.decide_for_browser(...values);
+    const verdictCode = Math.floor(packed / 101);
+    const [type, verdict] = outcomes[verdictCode];
+    const index = Math.floor(Math.random() * 0x1000000);
+    const pointer = scoring.message_for_browser(verdictCode, index);
+    const memory = new Uint8Array(scoring.memory.buffer);
+    const reason = new TextDecoder().decode(memory.subarray(pointer, memory.indexOf(0, pointer)));
     const record = { score: packed % 101, type, verdict, reason };
     writeHistory([...readHistory(), record].slice(-historyLimit));
     return record;
