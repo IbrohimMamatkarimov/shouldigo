@@ -79,29 +79,67 @@
     </main>
   </div>
 
-  <dialog id="result" class="verdict-dialog" aria-labelledby="verdict">
-    <div class="verdict-header">
-      <div>
-        <p class="score">Go-meter <strong><span id="score"></span>/100</strong></p>
-        <h2 id="verdict"></h2>
-      </div>
+  <dialog id="result" class="verdict-dialog" aria-labelledby="court-title">
+    <header class="court-header">
+      <h2 id="court-title">Classroom Court</h2>
       <button type="button" class="close-verdict" aria-label="Close verdict" autofocus>×</button>
+    </header>
+    <div class="court-jury">
+      <div class="court-portrait" aria-hidden="true"></div>
+      <div>
+        <h3 id="outfit-name"></h3>
+        <p id="outfit-quip"></p>
+        <details class="wardrobe">
+          <summary id="wardrobe-summary">Pigeon wardrobe</summary>
+          <ul id="wardrobe-list"></ul>
+        </details>
+      </div>
     </div>
-    <div class="meter" id="go-meter" role="progressbar" aria-label="Go-meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-      <div id="meter-fill"></div>
-    </div>
-    <div class="reaction">
-      <div class="reaction-art" aria-hidden="true"></div>
-      <p id="meme-caption"></p>
-    </div>
-    <p class="verdict-line" aria-live="polite"><span id="reason"></span></p>
-    <button type="button" class="reroll" id="reroll">↻ Roll another line</button>
+    <section id="case-panel" aria-label="Arguments">
+      <div class="court-arguments">
+        <section class="argument for-class">
+          <h3>The case for class</h3>
+          <ul id="case-for"></ul>
+        </section>
+        <section class="argument for-rest">
+          <h3>The case for staying back</h3>
+          <ul id="case-against"></ul>
+        </section>
+      </div>
+      <details id="case-evidence" class="case-evidence">
+        <summary>See all six inputs</summary>
+        <dl id="evidence-list"></dl>
+        <p id="evidence-total"></p>
+      </details>
+      <button type="button" class="reroll" id="hear-ruling">Hear the pigeon’s ruling</button>
+    </section>
+    <section id="ruling-panel" hidden aria-label="Ruling">
+      <div class="verdict-header">
+        <div>
+          <p class="score">Go-meter <strong><span id="score"></span>/100</strong></p>
+          <h3 id="verdict" tabindex="-1"></h3>
+        </div>
+      </div>
+      <div class="meter" id="go-meter" role="progressbar" aria-label="Go-meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div id="meter-fill"></div>
+      </div>
+      <p id="court-reason"></p>
+      <div class="ruling-quip">
+        <div class="reaction-art" aria-hidden="true"></div>
+        <p class="verdict-line" aria-live="polite"><span id="reason"></span></p>
+      </div>
+      <div class="court-actions">
+        <button type="button" class="demo-btn" id="review-case">Review the evidence</button>
+        <button type="button" class="reroll" id="reroll">↻ Roll another line</button>
+      </div>
+    </section>
     <p id="dialog-error" role="alert" hidden></p>
   </dialog>
 
   <script src="js/runtime.js"></script>
   <script src="js/api.js"></script>
   <script src="js/ui.js"></script>
+  <script src="js/court.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

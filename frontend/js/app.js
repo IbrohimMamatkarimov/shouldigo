@@ -51,8 +51,10 @@ document.addEventListener("DOMContentLoaded", () => {
     dialogError.hidden = true;
     try {
       const situation = App.ui.readSituation(form);
+      const evidence = rerolling ? null : await App.api.evidence(situation);
       const record = await App.api.decide(situation);
-      App.ui.showResult(record, Number(situation.attendance));
+      App.ui.showResult(record);
+      if (evidence) App.court.present(situation, evidence, record);
       if (!rerolling) resultPanel.showModal();
       await refreshHistory();
     } catch (error) {

@@ -5,13 +5,6 @@ App.ui = (function () {
   const $ = (id) => document.getElementById(id);
   const COLORS = { go: "var(--go)", maybe: "var(--maybe)", skip: "var(--skip)" };
 
-  const MEMES = {
-    attendance: "When your attendance enters the chat.",
-    go: "Backpack equipped. Main quest accepted.",
-    maybe: "The vibes are still in committee.",
-    skip: "My pillow made a strong case."
-  };
-
   // Read the form into a plain "situation" object
   function readSituation(form) {
     return Object.fromEntries(new FormData(form));
@@ -25,10 +18,7 @@ App.ui = (function () {
     });
   }
 
-  function showResult(r, attendance) {
-    const reaction = attendance < 75 ? "attendance" : r.type;
-    $("result").dataset.reaction = reaction;
-    $("meme-caption").textContent = MEMES[reaction];
+  function showResult(r) {
     $("score").textContent = r.score;
     $("meter-fill").style.width = r.score + "%";
     $("meter-fill").style.background = COLORS[r.type];

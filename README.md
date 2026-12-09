@@ -12,6 +12,10 @@ Select **Try the rainy-day example** to run this scenario, or enter **40% attend
 
 Click **Should I go today?** again to get a different line for the same verdict. Both versions use the C++ message bank in [`lines.cpp`](backend/src/lines.cpp).
 
+## Classroom Court
+
+Each result opens a short hearing before the ruling. Both sides show points from the shared C++ scoring function. The full evidence lists all six inputs and the ruling explains any attendance override. Different combinations of weather, commute and class importance unlock four outfits for the judge. Discovered outfits are saved in the browser and can be worn again from the wardrobe.
+
 ## Run locally
 
 Use Make and a C++17 compiler on Linux or macOS.

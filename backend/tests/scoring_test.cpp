@@ -1,5 +1,6 @@
 // Boundary cases added with OpenAI Codex assistance.
 #include "scoring.h"
+#include "decision.h"
 #include <iostream>
 
 struct TestCase {
@@ -31,6 +32,13 @@ int main() {
                       << ", final score " << result.score << ", verdict " << result.type << '\n';
             ++failures;
         }
+    }
+
+    const auto rainy = scoreFactors(40, 9, 28, 3, 8, 3);
+    if (rainy.attendance != 21 || rainy.importance != 36 || rainy.strictness != 12 ||
+        rainy.sleep != -10 || rainy.distance != -6 || rainy.weather != -4 || rainy.total() != 49) {
+        std::cerr << "FAIL Classroom Court evidence for the rainy-day example\n";
+        ++failures;
     }
 
     // Repeated checks should keep the verdict and vary the message.

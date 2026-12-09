@@ -141,7 +141,7 @@ button:disabled { opacity: .55; cursor: default; }
 .verdict-dialog {
   --reaction-paper: #e4eee1;
   --reaction-ink: #185f42;
-  width: min(100% - 28px, 470px);
+  width: min(100% - 24px, 540px);
   max-height: calc(100% - 28px);
   padding: clamp(16px, 4vw, 26px);
   border: 1px solid #ced6c9;
@@ -178,37 +178,99 @@ button:disabled { opacity: .55; cursor: default; }
   background: #f0f2e8;
   color: var(--ink);
 }
-.reaction {
-  display: grid;
-  grid-template-columns: minmax(96px, .95fr) minmax(0, 1fr);
-  gap: clamp(8px, 3vw, 18px);
+.court-header {
+  display: flex;
+  justify-content: space-between;
   align-items: center;
-  margin: 16px 0 14px;
-  padding: 10px 12px 10px 10px;
-  border: 1px solid #233b3420;
-  border-radius: 15px;
+  gap: 12px;
+  padding-bottom: 10px;
+  margin-bottom: 13px;
+  border-bottom: 1px solid #d9cfc1;
+}
+.court-header h2 {
+  margin: 0;
+  color: #56394b;
+  font: 700 clamp(1.65rem, 7vw, 2.25rem)/1.05 Georgia, serif;
+}
+.court-jury {
+  display: grid;
+  grid-template-columns: clamp(92px, 25vw, 141px) minmax(0, 1fr);
+  align-items: center;
+  gap: 13px;
+  border-radius: 14px;
+  padding: 8px 12px 8px 8px;
+  margin: 0 0 13px;
+  background: #f1e8dd;
+}
+.court-portrait {
+  aspect-ratio: 1;
+  border-radius: 9px;
+  background: #f1e8dd url("../assets/court-wardrobe.webp") 0 0 / 200% 200% no-repeat;
+}
+[data-outfit="poncho"] .court-portrait { background-position: 100% 0; }
+[data-outfit="pillow"] .court-portrait { background-position: 0 100%; }
+[data-outfit="cap"] .court-portrait { background-position: 100% 100%; }
+#outfit-name { margin: 0; color: #56394b; font: 700 1.12rem/1.17 Georgia, serif; }
+#outfit-quip { margin: 5px 0 7px; line-height: 1.25; }
+.wardrobe { font-size: .82rem; }
+.wardrobe summary, .case-evidence summary { cursor: pointer; font-weight: 700; }
+#wardrobe-list { padding-left: 17px; margin: 6px 0 0; }
+#wardrobe-list li + li { margin-top: 4px; }
+#wardrobe-list button {
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: #56394b;
+  padding: 1px 5px;
+  text-align: left;
+  text-decoration: underline;
+}
+#wardrobe-list button[aria-pressed="true"] { background: #e9d8e2; border-color: #be9eaf; }
+.court-arguments { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.argument { border-radius: 11px; padding: 9px 10px; font-size: .88rem; }
+.argument h3 { margin: 0 0 4px; font-size: .92rem; line-height: 1.15; }
+.argument ul { list-style: none; margin: 0; padding: 0; }
+.argument li + li { margin-top: 7px; }
+.argument-evidence {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 6px;
+  line-height: 1.2;
+}
+.argument-evidence small { display: block; opacity: .85; }
+.argument-evidence strong { font-variant-numeric: tabular-nums; }
+.for-class { background: #e5efe2; color: #255341; }
+.for-rest { background: #f6e5da; color: #773d2c; }
+.case-evidence { border: 1px solid #ddd8ca; border-radius: 9px; padding: 7px 10px; margin: 10px 0; font-size: .89rem; }
+#evidence-list { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; margin: 8px 0; }
+#evidence-list dd { margin: 0; font-weight: 700; }
+#evidence-total { margin: 6px 0 0; color: var(--muted); }
+#court-reason { margin: 10px 0; font-size: .95rem; }
+.ruling-quip {
+  display: grid;
+  grid-template-columns: 57px minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+  padding: 8px;
+  border-radius: 12px;
   background: var(--reaction-paper);
   color: var(--reaction-ink);
+  margin-bottom: 11px;
 }
 .reaction-art {
   aspect-ratio: 1;
-  border-radius: 10px;
+  border-radius: 7px;
   background: var(--reaction-paper) url("../assets/pigeon-reactions.webp") 0 0 / 200% 200% no-repeat;
 }
 [data-reaction="attendance"] .reaction-art { background-position: 100% 0; }
 [data-reaction="maybe"] .reaction-art { background-position: 0 100%; }
 [data-reaction="skip"] .reaction-art { background-position: 100% 100%; }
-#meme-caption {
-  margin: 0;
-  font: 700 clamp(1.08rem, 5.2vw, 1.57rem)/1.13 Georgia, serif;
-  text-wrap: balance;
-}
-.verdict-line {
-  margin: 0 0 15px;
-  padding-left: 12px;
-  border-left: 3px solid var(--reaction-ink);
-  font-weight: 550;
-}
+.verdict-line { margin: 0; font-weight: 650; font-size: .92rem; }
+.court-actions { display: flex; flex-wrap: wrap; gap: 7px; }
+.court-actions > * { flex: 1 1 145px; margin: 0; }
+#hear-ruling { background: #56394b; }
+#hear-ruling:hover { background: #452d3c; }
 .reroll {
   width: 100%;
   padding: 9px 12px;

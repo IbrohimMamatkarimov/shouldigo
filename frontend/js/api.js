@@ -65,14 +65,14 @@ App.api = (function () {
   }
 
   async function loadScoringModule() {
-    const response = await fetch("assets/decision.wasm?v=3");
+    const response = await fetch("assets/decision.wasm?v=4");
     if (!response.ok) throw new Error("Couldn’t load the score calculator. Try refreshing the page.");
     const { instance } = await WebAssembly.instantiate(await response.arrayBuffer());
     return instance.exports;
   }
 
-  async function decideInBrowser(situation) {
-    const values = fields.map(([key, label, min, max, integer]) => {
+  function readValues(situation) {
+    return fields.map(([key, label, min, max, integer]) => {
       const raw = situation[key];
       const value = Number(raw);
       if (!raw?.trim() || !Number.isFinite(value) || value < min || value > max ||
@@ -81,11 +81,29 @@ App.api = (function () {
       }
       return value;
     });
+  }
+
+  function getScoring() {
     modulePromise ??= loadScoringModule().catch((error) => {
       modulePromise = undefined;
       throw error;
     });
-    const scoring = await modulePromise;
+    return modulePromise;
+  }
+
+  async function evidence(situation) {
+    const values = readValues(situation);
+    const scoring = await getScoring();
+    const pointer = scoring.case_for_browser(...values);
+    // Copy the values before the next call can reuse the WebAssembly buffer.
+    const [attendance, importance, strictness, sleep, distance, weather, total, base, override] =
+      new Float64Array(scoring.memory.buffer, pointer, 9);
+    return { attendance, importance, strictness, sleep, distance, weather, total, base, override };
+  }
+
+  async function decideInBrowser(situation) {
+    const values = readValues(situation);
+    const scoring = await getScoring();
     const packed = scoring.decide_for_browser(...values);
     const verdictCode = Math.floor(packed / 101);
     const [type, verdict] = outcomes[verdictCode];
@@ -107,12 +125,14 @@ App.api = (function () {
 
   if (window.ClassActNative) {
     return {
+      evidence,
       decide: (situation) => request("POST", "/api/decide", new URLSearchParams(situation)),
       getHistory: () => request("GET", "/api/history"),
       clearHistory: () => request("DELETE", "/api/history")
     };
   }
   return {
+    evidence,
     decide: decideInBrowser,
     getHistory: async () => readHistory(),
     clearHistory: async () => writeHistory([])
