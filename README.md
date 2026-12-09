@@ -50,4 +50,4 @@ The local server saves history in `backend/verdict_history.txt`. On Vercel, C++ 
 
 ## Credits
 
-Class Act developed the original course project. OpenAI Codex assisted with extracting the shared scoring rules, adapting the app for Vercel, and adding regression tests. The campus illustration was generated with OpenAI ImageGen for the project poster and adapted for the site.
+Class Act developed the original course project. OpenAI Codex assisted with extracting the shared scoring rules, adapting the app for Vercel, and adding regression tests. The campus and pigeon illustrations were generated with OpenAI ImageGen.

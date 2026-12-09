@@ -66,14 +66,6 @@
           <p id="app-error" role="alert" hidden></p>
         </form>
 
-        <!-- Verdict (hidden until first check) -->
-        <section id="result" class="card hidden" aria-live="polite">
-          <div class="meter" id="go-meter" role="progressbar" aria-label="Go-meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="meter-fill"></div></div>
-          <p class="score">Go-meter: <span id="score"></span>/100</p>
-          <h2 id="verdict"></h2>
-          <p id="reason"></p>
-        </section>
-
         <!-- History -->
         <section class="card">
           <div class="history-head">
@@ -86,6 +78,26 @@
       </div>
     </main>
   </div>
+
+  <dialog id="result" class="verdict-dialog" aria-labelledby="verdict">
+    <div class="verdict-header">
+      <div>
+        <p class="score">Go-meter <strong><span id="score"></span>/100</strong></p>
+        <h2 id="verdict"></h2>
+      </div>
+      <button type="button" class="close-verdict" aria-label="Close verdict" autofocus>×</button>
+    </div>
+    <div class="meter" id="go-meter" role="progressbar" aria-label="Go-meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <div id="meter-fill"></div>
+    </div>
+    <div class="reaction">
+      <div class="reaction-art" aria-hidden="true"></div>
+      <p id="meme-caption"></p>
+    </div>
+    <p class="verdict-line" aria-live="polite"><span id="reason"></span></p>
+    <button type="button" class="reroll" id="reroll">↻ Roll another line</button>
+    <p id="dialog-error" role="alert" hidden></p>
+  </dialog>
 
   <script src="js/runtime.js"></script>
   <script src="js/api.js"></script>

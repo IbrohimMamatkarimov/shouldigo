@@ -3,6 +3,10 @@ document.addEventListener("DOMContentLoaded", () => {
   const submit = form.querySelector('button[type="submit"]');
   const demo = document.getElementById("rain-demo");
   const resultPanel = document.getElementById("result");
+  const reroll = document.getElementById("reroll");
+  const close = resultPanel.querySelector(".close-verdict");
+  const dialogError = document.getElementById("dialog-error");
+  let returnFocus = submit;
   const clear = document.getElementById("clear-history");
   const errorMessage = document.getElementById("app-error");
 
@@ -20,6 +24,10 @@ document.addEventListener("DOMContentLoaded", () => {
   App.ui.bindSliderLabels(form);
   refreshHistory().catch(showError);
 
+  close.addEventListener("click", () => resultPanel.close());
+  resultPanel.addEventListener("close", () => returnFocus.focus());
+  reroll.addEventListener("click", () => form.requestSubmit());
+
   demo.addEventListener("click", () => {
     const rainyDay = { attendance: 40, importance: 9, strictness: 8, sleepHours: 3, distanceKm: 28 };
     for (const [name, value] of Object.entries(rainyDay)) {
@@ -28,31 +36,37 @@ document.addEventListener("DOMContentLoaded", () => {
       input.dispatchEvent(new Event("input"));
     }
     form.elements.namedItem("weather").value = "3";
-    form.requestSubmit();
+    form.requestSubmit(submit);
   });
 
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     if (submit.disabled) return;
+    const rerolling = resultPanel.open;
+    if (!rerolling) returnFocus = document.activeElement === demo ? demo : submit;
     submit.disabled = true;
     demo.disabled = true;
+    reroll.setAttribute("aria-disabled", "true");
     errorMessage.hidden = true;
+    dialogError.hidden = true;
     try {
-      const record = await App.api.decide(App.ui.readSituation(form));
-      App.ui.showResult(record);
+      const situation = App.ui.readSituation(form);
+      const record = await App.api.decide(situation);
+      App.ui.showResult(record, Number(situation.attendance));
+      if (!rerolling) resultPanel.showModal();
       await refreshHistory();
-      resultPanel.scrollIntoView({ block: "nearest" });
-      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        resultPanel.animate(
-          [{ transform: "translateY(8px)", opacity: 0.65 }, { transform: "translateY(0)", opacity: 1 }],
-          { duration: 220, easing: "ease-out" }
-        );
-      }
     } catch (error) {
-      showError(error);
+      if (resultPanel.open) {
+        dialogError.textContent = error.message;
+        dialogError.hidden = false;
+      } else {
+        showError(error);
+      }
     } finally {
       submit.disabled = false;
       demo.disabled = false;
+      reroll.removeAttribute("aria-disabled");
+      if (!resultPanel.open) returnFocus.focus();
     }
   });
 
