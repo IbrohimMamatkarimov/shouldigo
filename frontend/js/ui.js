@@ -23,18 +23,10 @@ App.ui = (function () {
     $("score").textContent = r.score;
     $("meter-fill").style.width = r.score + "%";
     $("meter-fill").style.background = COLORS[r.type];
-    $("verdict").textContent = "VERDICT: " + r.verdict;
+    $("verdict").textContent = r.verdict;
+    $("go-meter").setAttribute("aria-valuenow", r.score);
     $("verdict").className = r.type;
     $("reason").textContent = r.reason;
-  }
-
-  function showError(message) {
-    $("result").classList.remove("hidden");
-    $("score").textContent = "?";
-    $("meter-fill").style.width = "0";
-    $("verdict").textContent = "Oops";
-    $("verdict").className = "skip";
-    $("reason").textContent = message;
   }
 
   function renderHistory(list) {
@@ -55,5 +47,5 @@ App.ui = (function () {
     });
   }
 
-  return { readSituation, bindSliderLabels, showResult, showError, renderHistory };
+  return { readSituation, bindSliderLabels, showResult, renderHistory };
 })();

@@ -3,77 +3,88 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f6f2e6">
   <title>Should I Go to Class?</title>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <main class="container">
-    <header>
-      <h1>Should I go to class?</h1>
-      <p class="subtitle">Answer honestly. I can't be bribed.</p>
+  <div class="container">
+    <header class="masthead">
+      <span class="wordmark"><span aria-hidden="true">✦</span> Class Act</span>
+      <a href="https://github.com/IbrohimMamatkarimov/shouldigo">Source code <span aria-hidden="true">↗</span></a>
     </header>
+    <main class="layout">
+      <section class="intro" aria-labelledby="title">
+        <h1 id="title">Should I go<br class="wide-only"> to <em>class?</em></h1>
+        <p>Weigh your attendance, the lecture, and what it’ll take to get there.</p>
+        <img src="assets/campus-crossroads.webp" width="1050" height="722"
+          alt="A student at a fork between a sunny campus and a rainy bus stop">
+      </section>
+      <div class="checker">
+        <form id="class-form" class="card">
+          <h2>Today’s class</h2>
+          <label>
+            Attendance: <strong><span data-show="attendance">85</span>%</strong>
+            <input type="range" name="attendance" min="0" max="100" value="85">
+          </label>
 
-    <!-- Question form -->
-    <form id="class-form" class="card">
-      <label>
-        Attendance: <strong><span data-show="attendance">85</span>%</strong>
-        <input type="range" name="attendance" min="0" max="100" value="85">
-      </label>
+          <label>
+            How important is today's class: <strong><span data-show="importance">5</span>/10</strong>
+            <input type="range" name="importance" min="1" max="10" value="5">
+          </label>
 
-      <label>
-        How important is today's class: <strong><span data-show="importance">5</span>/10</strong>
-        <input type="range" name="importance" min="1" max="10" value="5">
-      </label>
+          <label>
+            Teacher strictness: <strong><span data-show="strictness">5</span>/10</strong>
+            <input type="range" name="strictness" min="1" max="10" value="5">
+          </label>
 
-      <label>
-        Teacher strictness: <strong><span data-show="strictness">5</span>/10</strong>
-        <input type="range" name="strictness" min="1" max="10" value="5">
-      </label>
+          <label>
+            Hours of sleep last night: <strong><span data-show="sleepHours">7</span>h</strong>
+            <input type="range" name="sleepHours" min="0" max="24" step="0.5" value="7">
+          </label>
 
-      <label>
-        Hours of sleep last night: <strong><span data-show="sleepHours">7</span>h</strong>
-        <input type="range" name="sleepHours" min="0" max="24" step="0.5" value="7">
-      </label>
+          <label>
+            Distance to university (km)
+            <input type="number" name="distanceKm" min="0" max="200" step="0.1" value="5" required>
+          </label>
 
-      <label>
-        Distance to university (km)
-        <input type="number" name="distanceKm" min="0" max="200" step="0.1" value="5" required>
-      </label>
+          <fieldset>
+            <legend>Weather today?</legend>
+            <div class="weather">
+              <label><input type="radio" name="weather" value="1" checked><span>☀️ Sunny</span></label>
+              <label><input type="radio" name="weather" value="2"><span>☁️ Cloudy</span></label>
+              <label><input type="radio" name="weather" value="3"><span>🌧️ Rainy</span></label>
+              <label><input type="radio" name="weather" value="4"><span>❄️ Snowy</span></label>
+              <label><input type="radio" name="weather" value="5"><span>⛈️ Storm</span></label>
+            </div>
+          </fieldset>
 
-      <fieldset>
-        <legend>Weather today?</legend>
-        <div class="weather">
-          <label><input type="radio" name="weather" value="1" checked><span>☀️ Sunny</span></label>
-          <label><input type="radio" name="weather" value="2"><span>☁️ Cloudy</span></label>
-          <label><input type="radio" name="weather" value="3"><span>🌧️ Rainy</span></label>
-          <label><input type="radio" name="weather" value="4"><span>❄️ Snowy</span></label>
-          <label><input type="radio" name="weather" value="5"><span>⛈️ Storm</span></label>
-        </div>
-      </fieldset>
+          <button type="submit">Should I go today?</button>
+          <p id="app-error" role="alert" hidden></p>
+        </form>
 
-      <button type="submit">Should I go today?</button>
-    </form>
+        <!-- Verdict (hidden until first check) -->
+        <section id="result" class="card hidden" aria-live="polite">
+          <div class="meter" id="go-meter" role="progressbar" aria-label="Go-meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="meter-fill"></div></div>
+          <p class="score">Go-meter: <span id="score"></span>/100</p>
+          <h2 id="verdict"></h2>
+          <p id="reason"></p>
+        </section>
 
-    <!-- Verdict (hidden until first check) -->
-    <section id="result" class="card hidden" aria-live="polite">
-      <div class="meter"><div id="meter-fill"></div></div>
-      <p class="score">Go-meter: <span id="score"></span>/100</p>
-      <h2 id="verdict"></h2>
-      <p id="reason"></p>
-    </section>
-
-    <!-- History -->
-    <section class="card">
-      <div class="history-head">
-        <h3>Past verdicts</h3>
-        <button id="clear-history" class="link-btn" type="button">Clear history</button>
+        <!-- History -->
+        <section class="card">
+          <div class="history-head">
+            <h3>Past verdicts</h3>
+            <button id="clear-history" class="link-btn" type="button">Clear history</button>
+          </div>
+          <ol id="history-list"></ol>
+          <p id="history-empty">Your saved verdicts will appear here.</p>
+        </section>
       </div>
-      <ol id="history-list"></ol>
-      <p id="history-empty">No history yet. You haven't even asked me anything, bestie.</p>
-    </section>
-  </main>
+    </main>
+  </div>
 
-  <!-- The C++ server does the thinking; these files only talk to it and draw the page -->
+  <script src="js/runtime.js"></script>
   <script src="js/api.js"></script>
   <script src="js/ui.js"></script>
   <script src="js/app.js"></script>

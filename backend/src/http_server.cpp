@@ -17,6 +17,7 @@ std::string contentTypeFor(const std::string& path) {
     };
     if (ends(".html")) return "text/html; charset=utf-8";
     if (ends(".css"))  return "text/css; charset=utf-8";
+    if (ends(".webp")) return "image/webp";
     if (ends(".js"))   return "application/javascript; charset=utf-8";
     return "text/plain; charset=utf-8";
 }

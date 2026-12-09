@@ -14,6 +14,9 @@ int main(int argc, char* argv[]) {
 
     HttpServer server(8080, frontendDir);
     registerApiRoutes(server);
+    server.route("GET", "/js/runtime.js", [](const Request&) -> Response {
+        return {200, "text/javascript; charset=utf-8", "window.ClassActNative = true;"};
+    });
     server.run();
     return 0;
 }

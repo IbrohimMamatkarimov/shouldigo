@@ -1,30 +1,54 @@
-// app.js — connects the pieces: form → C++ server → page.
 document.addEventListener("DOMContentLoaded", () => {
   const form = document.getElementById("class-form");
+  const submit = form.querySelector('button[type="submit"]');
+  const clear = document.getElementById("clear-history");
+  const errorMessage = document.getElementById("app-error");
 
   async function refreshHistory() {
-    App.ui.renderHistory(await App.api.getHistory());
+    const history = await App.api.getHistory();
+    App.ui.renderHistory(history);
+    clear.disabled = history.length === 0;
+  }
+
+  function showError(error) {
+    errorMessage.textContent = error.message;
+    errorMessage.hidden = false;
   }
 
   App.ui.bindSliderLabels(form);
-  refreshHistory().catch(() =>
-    App.ui.showError("Can't reach the C++ server. Is it running? (make run)")
-  );
+  refreshHistory().catch(showError);
 
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
+    if (submit.disabled) return;
+    submit.disabled = true;
+    errorMessage.hidden = true;
     try {
       const record = await App.api.decide(App.ui.readSituation(form));
       App.ui.showResult(record);
       await refreshHistory();
-    } catch (err) {
-      App.ui.showError(err.message);
+      document.getElementById("result").scrollIntoView({ block: "nearest" });
+    } catch (error) {
+      showError(error);
+    } finally {
+      submit.disabled = false;
     }
   });
 
-  document.getElementById("clear-history").addEventListener("click", async () => {
-    if (!confirm("Wipe all past verdicts?")) return;
-    await App.api.clearHistory();
-    await refreshHistory();
+  clear.addEventListener("click", async () => {
+    if (!confirm("Clear your saved verdicts?")) return;
+    clear.disabled = true;
+    errorMessage.hidden = true;
+    try {
+      await App.api.clearHistory();
+      await refreshHistory();
+    } catch (error) {
+      clear.disabled = false;
+      showError(error);
+    }
   });
+
+  if (!window.ClassActNative) {
+    window.addEventListener("storage", refreshHistory);
+  }
 });

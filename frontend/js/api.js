@@ -1,18 +1,107 @@
-// api.js — the only file that talks to the C++ server.
 window.App = window.App || {};
 
 App.api = (function () {
+  const fields = [
+    ["attendance", "attendance", 0, 100],
+    ["importance", "class importance", 1, 10, true],
+    ["distanceKm", "distance", 0, 200],
+    ["sleepHours", "sleep", 0, 24],
+    ["strictness", "instructor strictness", 1, 10, true],
+    ["weather", "weather", 1, 5, true]
+  ];
+  const outcomes = [
+    ["go", "Go to class.", "Your answers put attending at 50 points or higher."],
+    ["maybe", "Maybe.", "The score is close. Check what you’d miss before deciding."],
+    ["skip", "Consider skipping.", "The score is low. Check your course rules and make a plan to catch up."],
+    ["go", "Go to class.", "Your attendance is below 75%, so the attendance rule takes priority."]
+  ];
+  const storageKey = "class-act.history.v1";
+  const historyLimit = 100;
+  let sessionHistory = [];
+  let storageAvailable = true;
+  let modulePromise;
+
   async function request(method, url, body) {
-    const res = await fetch(url, { method, body });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error || "Something went wrong.");
+    const response = await fetch(url, { method, body });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || "Couldn’t reach the class checker.");
     return data;
   }
 
+  function readHistory() {
+    if (!storageAvailable) return sessionHistory;
+    let raw;
+    try {
+      raw = localStorage.getItem(storageKey);
+    } catch {
+      storageAvailable = false;
+      return sessionHistory;
+    }
+    if (!raw) return [];
+    try {
+      const entries = JSON.parse(raw);
+      if (Array.isArray(entries)) {
+        return entries.filter((entry) =>
+          entry && Number.isInteger(entry.score) && entry.score >= 0 && entry.score <= 100 &&
+          ["go", "maybe", "skip"].includes(entry.type) &&
+          typeof entry.verdict === "string" && typeof entry.reason === "string"
+        ).slice(-historyLimit);
+      }
+    } catch {
+      // Recover from a malformed local history value.
+    }
+    return [];
+  }
+
+  function writeHistory(entries) {
+    sessionHistory = entries;
+    if (!storageAvailable) return;
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(entries));
+    } catch {
+      storageAvailable = false;
+    }
+  }
+
+  async function loadScoringModule() {
+    const response = await fetch("assets/decision.wasm");
+    if (!response.ok) throw new Error("Couldn’t load the score calculator. Try refreshing the page.");
+    const { instance } = await WebAssembly.instantiate(await response.arrayBuffer());
+    return instance.exports.decide_for_browser;
+  }
+
+  async function decideInBrowser(situation) {
+    const values = fields.map(([key, label, min, max, integer]) => {
+      const raw = situation[key];
+      const value = Number(raw);
+      if (!raw?.trim() || !Number.isFinite(value) || value < min || value > max ||
+          (integer && !Number.isInteger(value))) {
+        throw new Error("Check the value for " + label + ".");
+      }
+      return value;
+    });
+    modulePromise ??= loadScoringModule().catch((error) => {
+      modulePromise = undefined;
+      throw error;
+    });
+    const calculate = await modulePromise;
+    const packed = calculate(...values);
+    const [type, verdict, reason] = outcomes[Math.floor(packed / 101)];
+    const record = { score: packed % 101, type, verdict, reason };
+    writeHistory([...readHistory(), record].slice(-historyLimit));
+    return record;
+  }
+
+  if (window.ClassActNative) {
+    return {
+      decide: (situation) => request("POST", "/api/decide", new URLSearchParams(situation)),
+      getHistory: () => request("GET", "/api/history"),
+      clearHistory: () => request("DELETE", "/api/history")
+    };
+  }
   return {
-    // situation → { score, type, verdict, reason }  (C++ also saves it to history)
-    decide: (situation) => request("POST", "/api/decide", new URLSearchParams(situation)),
-    getHistory: () => request("GET", "/api/history"),
-    clearHistory: () => request("DELETE", "/api/history")
+    decide: decideInBrowser,
+    getHistory: async () => readHistory(),
+    clearHistory: async () => writeHistory([])
   };
 })();
