@@ -1,0 +1,38 @@
+// Boundary cases added with OpenAI Codex assistance.
+#include "scoring.h"
+#include <iostream>
+
+struct TestCase {
+    const char* name;
+    Situation input;
+    int expectedBaseScore;
+    int expectedScore;
+    const char* expectedType;
+};
+
+int main() {
+    // Inputs: attendance %, importance, distance km, sleep hours, strictness, weather code.
+    const TestCase cases[] = {
+        {"attendance override", {40, 9, 28, 3, 8, 3}, 49, 60, "go"},
+        {"attendance exactly 75%", {75, 1, 40, 3, 1, 5}, 0, 0, "skip"},
+        {"score 50", {100, 10, 0, 7, 4, 2}, 50, 50, "go"},
+        {"score 49", {100, 10, 0, 6, 6, 1}, 49, 49, "maybe"},
+        {"score 35", {100, 8, 0, 6, 2, 1}, 35, 35, "maybe"},
+        {"score 34", {100, 8, 0, 6, 2, 2}, 34, 34, "skip"},
+    };
+
+    int failures = 0;
+    for (const auto& test : cases) {
+        const int baseScore = calculateScore(test.input);
+        const Record result = decide(test.input);
+        if (baseScore != test.expectedBaseScore || result.score != test.expectedScore ||
+            result.type != test.expectedType || result.reason.empty()) {
+            std::cerr << "FAIL " << test.name << ": base score " << baseScore
+                      << ", final score " << result.score << ", verdict " << result.type << '\n';
+            ++failures;
+        }
+    }
+
+    if (failures) return 1;
+    std::cout << "All six scoring tests passed.\n";
+}

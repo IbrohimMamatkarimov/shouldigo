@@ -1,6 +1,6 @@
 #pragma once
 
-// Keep the native server and the WebAssembly build on the same decision rules.
+// Shared scoring logic, extracted from the original C++ code with OpenAI Codex assistance.
 enum class Verdict { go, maybe, skip, lowAttendance };
 
 struct Decision {

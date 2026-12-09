@@ -1,23 +1,31 @@
-CXX      = clang++
-CXXFLAGS = -std=c++17 -Wall -Wextra -O2
-SRC      = $(wildcard src/*.cpp)
-APP      = should_i_go
+CXXFLAGS ?= -std=c++17 -Wall -Wextra -O2
+WASM_CXX ?= clang++
 
-$(APP): $(SRC) $(wildcard src/*.h)
-	$(CXX) $(CXXFLAGS) $(SRC) -o $(APP)
+SOURCES = $(wildcard src/*.cpp)
+HEADERS = $(wildcard src/*.h)
+APP = should_i_go
+TEST = scoring_test
+
+.PHONY: all run test wasm clean
+
+all: $(APP)
+
+$(APP): $(SOURCES) $(HEADERS)
+	$(CXX) $(CXXFLAGS) $(SOURCES) -o $@
 
 run: $(APP)
 	./$(APP)
 
-clean:
-	rm -f $(APP)
+$(TEST): tests/scoring_test.cpp src/scoring.cpp src/lines.cpp $(HEADERS)
+	$(CXX) $(CXXFLAGS) -Isrc $(filter %.cpp,$^) -o $@
 
-.PHONY: run clean
+test: $(TEST)
+	./$(TEST)
 
-# Rebuild the portable browser module after changing decision.h.
-WASM_CXX ?= clang++
-.PHONY: wasm
 wasm:
 	$(WASM_CXX) --target=wasm32 -std=c++17 -Oz -ffp-contract=off -nostdlib \
 		-Wl,--no-entry -Wl,--export=decide_for_browser -Wl,--strip-all \
 		../web/decision.cpp -o ../frontend/assets/decision.wasm
+
+clean:
+	rm -f $(APP) $(TEST)

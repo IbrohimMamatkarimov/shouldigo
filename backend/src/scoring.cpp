@@ -1,4 +1,4 @@
-// scoring.cpp — same rules as the original should_i_go.cpp.
+// Convert the shared decision into a verdict and choose a message.
 #include "scoring.h"
 #include "lines.h"
 #include "decision.h"
@@ -14,23 +14,31 @@ static std::string pick(const std::vector<std::string>& list) {
 }
 
 Record decide(const Situation& s) {
-    Record r;
+    Record record;
     const Decision decision = classify(s.attendance, calculateScore(s));
-    r.score = decision.score;
+    record.score = decision.score;
 
     switch (decision.verdict) {
         case Verdict::lowAttendance:
-            r.type = "go"; r.verdict = "GO TO CLASS."; r.reason = pick(lines::ATTENDANCE);
+            record.type = "go";
+            record.verdict = "GO TO CLASS.";
+            record.reason = pick(lines::ATTENDANCE);
             break;
         case Verdict::go:
-            r.type = "go"; r.verdict = "GO TO CLASS."; r.reason = pick(lines::GO);
+            record.type = "go";
+            record.verdict = "GO TO CLASS.";
+            record.reason = pick(lines::GO);
             break;
         case Verdict::maybe:
-            r.type = "maybe"; r.verdict = "...MAYBE?"; r.reason = pick(lines::MAYBE);
+            record.type = "maybe";
+            record.verdict = "...MAYBE?";
+            record.reason = pick(lines::MAYBE);
             break;
         case Verdict::skip:
-            r.type = "skip"; r.verdict = "SKIP IT."; r.reason = pick(lines::SKIP);
+            record.type = "skip";
+            record.verdict = "SKIP IT.";
+            record.reason = pick(lines::SKIP);
             break;
     }
-    return r;
+    return record;
 }

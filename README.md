@@ -1,57 +1,51 @@
-# Should I Go to Class? 🎓
+# Should I Go to Class?
 
-The website version of `should_i_go.cpp`. **C++ does all the thinking** (scoring, verdicts, history).
-The web page is only the face: it sends your answers to C++ and shows what comes back.
+**Class Act · Computer Programming (4-CPR-10-386)**
 
-## How to run
+A C++ course project for students weighing attendance against class importance, their commute, sleep, instructor strictness, and weather. The app gives a score out of 100, a verdict, and a short message. [Try the live app](https://shouldigo-tawny.vercel.app/).
 
-```bash
-cd backend
-make run
+## Try an example
+
+Enter **40% attendance**, **9/10 class importance**, **8/10 instructor strictness**, **3 hours of sleep**, **28 km**, and **Rainy**. The weighted score is 49. Since attendance is below 75%, the app displays **GO** and raises the Go-meter to **60/100**.
+
+![The live app showing the example inputs and a GO verdict at 60 out of 100](docs/demo.webp)
+
+## Run locally
+
+Use Make and a C++17 compiler on Linux or macOS.
+
+```sh
+git clone https://github.com/IbrohimMamatkarimov/shouldigo.git
+cd shouldigo
+make -C backend run
 ```
 
-Then open **http://localhost:8080** in your browser. Stop the server with `Ctrl+C`.
-(Needs a C++ compiler: on a Mac run `xcode-select --install` once if `make` is missing.)
+Open [http://localhost:8080](http://localhost:8080). Stop the server with Ctrl+C. To select a compiler, pass `CXX=g++` or `CXX=clang++` to Make.
 
-## What does what
+## Run the tests
 
-### backend/ (C++)
-| File | Job |
-|---|---|
-| `src/main.cpp` | Starts everything: loads history, starts the server on port 8080 |
-| `src/models.h` | The data shapes: `Situation` (your answers) and `Record` (a verdict) |
-| `src/lines.h/.cpp` | The funny verdict messages |
-| `src/scoring.h/.cpp` | `calculateScore` and `decide`, same rules as the original |
-| `src/history.h/.cpp` | Past verdicts, saved to `verdict_history.txt` (max 100) |
-| `src/api.h/.cpp` | The API: checks your input, calls scoring/history, answers in JSON |
-| `src/http_server.h/.cpp` | Tiny web server (plain sockets): routes API calls and sends the website files |
-| `Makefile` | `make` builds, `make run` builds and starts, `make clean` deletes the build |
+```sh
+make -C backend test
+```
 
-### frontend/ (what you see)
-| File | Job |
-|---|---|
-| `index.html` | Page layout |
-| `css/style.css` | Styling |
-| `js/api.js` | The only file that talks to the C++ server |
-| `js/ui.js` | Reads the form and draws results and history |
-| `js/app.js` | Wires it together when you click the button |
+The tests call the native C++ functions directly. They check the attendance override, the exact 75% attendance boundary, and how the verdict changes from 34 to 35 and from 49 to 50.
 
-## API
-| Request | What it does |
-|---|---|
-| `POST /api/decide` | Send answers, get a verdict (also saved to history) |
-| `GET /api/history` | List past verdicts |
-| `DELETE /api/history` | Clear history |
+## How the code is organized
 
-Flow: **form → `api.js` → `POST /api/decide` → `api.cpp` → `scoring.cpp` + `history.cpp` → JSON → `ui.js`**
+| File or folder | Responsibility |
+| --- | --- |
+| [`backend/src/decision.h`](backend/src/decision.h) | Shared scoring and verdict rules |
+| [`backend/src/scoring.cpp`](backend/src/scoring.cpp) | Native C++ adapter that adds a message to the verdict |
+| [`backend/src/api.cpp`](backend/src/api.cpp) | Validates inputs and returns results as JSON |
+| [`backend/src/history.cpp`](backend/src/history.cpp) | Loads, saves, and clears the last 100 verdicts |
+| [`frontend/`](frontend/) | Form, Go-meter, verdict, and history display |
+| [`web/decision.cpp`](web/decision.cpp) | Exposes the shared C++ rules to the browser through WebAssembly |
+| [`backend/tests/scoring_test.cpp`](backend/tests/scoring_test.cpp) | Six scoring and boundary checks |
 
-## Hosted version
+The program checks the inputs, calculates a score, applies the attendance rule, and saves the verdict. At 75% attendance or higher, scores of 50 and up give GO, 35–49 give MAYBE, and scores below 35 give SKIP.
 
-Open [shouldigo-tawny.vercel.app](https://shouldigo-tawny.vercel.app).
-Vercel serves the `frontend/` directory as a static site. The browser runs the C++ decision rules through WebAssembly and keeps the last 100 verdicts on the current browser. The local C++ server still uses `verdict_history.txt`.
+The local server saves history in `backend/verdict_history.txt`. On Vercel, C++ runs in the browser as WebAssembly and verdict history stays in that browser. If you change the scoring rules, rebuild `frontend/assets/decision.wasm` with `make -C backend wasm` using Clang and LLD.
 
-For a sample check, enter **40% attendance, 9/10 class importance, 28 km, 3 hours of sleep, 8/10 teacher strictness, and rainy weather**. The 75% attendance rule gives **GO** and a displayed score of **60/100**.
+## Credits
 
-The browser and native server share `backend/src/decision.h`. If you change the C++ scoring rules, run `make -C backend wasm` with Clang and LLD installed, then commit the regenerated `frontend/assets/decision.wasm` alongside the source change.
-
-The campus illustration was generated with OpenAI ImageGen for the Class Act poster and adapted for the site.
+Class Act developed the original course project. OpenAI Codex assisted with extracting the shared scoring rules, adapting the app for Vercel, and adding regression tests. The campus illustration was generated with OpenAI ImageGen for the project poster and adapted for the site.

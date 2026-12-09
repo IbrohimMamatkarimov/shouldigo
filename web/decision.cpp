@@ -1,3 +1,4 @@
+// WebAssembly adapter added with OpenAI Codex assistance.
 #include "../backend/src/decision.h"
 
 extern "C" int decide_for_browser(double attendance, int importance, double distance,
