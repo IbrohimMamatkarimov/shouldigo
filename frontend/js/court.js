@@ -1,4 +1,4 @@
-// Set the scene and display the score contributions returned by C++.
+// Present the arguments returned by the shared C++ rules.
 window.App = window.App || {};
 
 App.court = (function () {
@@ -11,8 +11,6 @@ App.court = (function () {
     cap: ["Graduation cap", "The lecture material has entered Exhibit A.", "Rate the class at least 8/10 with a short commute and no rain or storm."]
   };
   const weatherNames = ["", "Sunny", "Cloudy", "Rainy", "Snowy", "Storm"];
-  const points = new Intl.NumberFormat(undefined, { maximumFractionDigits: 3, signDisplay: "exceptZero" });
-  const totals = new Intl.NumberFormat(undefined, { maximumFractionDigits: 3 });
   let unlocked = new Set();
 
   function chooseOutfit(situation) {
@@ -72,22 +70,20 @@ App.court = (function () {
   function showArguments(id, factors, side) {
     const matches = factors.filter(({ value }) => side * value > 0);
     matches.sort((a, b) => side * (b.value - a.value));
-    const items = matches.slice(0, 2).map(({ label, input, value }) => {
+    const items = matches.slice(0, 2).map(({ label, input }) => {
       const item = document.createElement("li");
       const description = document.createElement("span");
       description.textContent = label + " ";
       const answer = document.createElement("small");
       answer.textContent = input;
       description.append(answer);
-      const amount = document.createElement("strong");
-      amount.textContent = points.format(value);
       item.className = "argument-evidence";
-      item.append(description, amount);
+      item.append(description);
       return item;
     });
     if (!items.length) {
       const item = document.createElement("li");
-      item.textContent = side < 0 ? "Nothing took points away." : "Nothing added points.";
+      item.textContent = side < 0 ? "No arguments for staying back." : "No arguments for going.";
       items.push(item);
     }
     byId(id).replaceChildren(...items);
@@ -108,24 +104,17 @@ App.court = (function () {
       const name = document.createElement("dt");
       name.textContent = `${label} · ${input}`;
       const amount = document.createElement("dd");
-      amount.textContent = points.format(value);
+      amount.textContent = value === 0 ? "Neutral" : value > 0 ? "Favors class" : "Favors staying";
       return [name, amount];
     });
     byId("evidence-list").replaceChildren(...rows);
-    const total = totals.format(score.total);
-    byId("evidence-total").textContent = score.total === score.base
-      ? `Points before the ruling: ${total}.`
-      : `Points total: ${total}. Go-meter before the ruling: ${score.base}/100.`;
   }
 
-  function explainRuling(situation, evidence, record) {
+  function explainRuling(situation, evidence) {
     if (evidence.override) {
-      const floor = evidence.base < record.score
-        ? ` The Go-meter goes from ${evidence.base} to ${record.score}.` : "";
-      return `${situation.attendance}% attendance is below 75%, so the attendance rule calls for GO.${floor}`;
+      return `${situation.attendance}% attendance is below 75%, so the attendance rule calls for GO.`;
     }
-    const thresholds = { go: "50 or higher", maybe: "35–49", skip: "under 35" };
-    return `At ${situation.attendance}% attendance, the score decides. ${record.type.toUpperCase()} applies to scores ${thresholds[record.type]}.`;
+    return `At ${situation.attendance}% attendance, the court weighs both sides of the case.`;
   }
 
   function showRuling(reveal) {
@@ -145,7 +134,7 @@ App.court = (function () {
     byId("wardrobe-summary").parentElement.open = false;
     byId("result").dataset.reaction = evidence.override ? "attendance" : record.type;
     showEvidence(situation, evidence);
-    byId("court-reason").textContent = explainRuling(situation, evidence, record);
+    byId("court-reason").textContent = explainRuling(situation, evidence);
     byId("case-evidence").open = false;
     showRuling(false);
   }

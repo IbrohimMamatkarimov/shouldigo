@@ -109,20 +109,11 @@
       <details id="case-evidence" class="case-evidence">
         <summary>See all six inputs</summary>
         <dl id="evidence-list"></dl>
-        <p id="evidence-total"></p>
       </details>
       <button type="button" class="reroll" id="hear-ruling">Hear the pigeon’s ruling</button>
     </section>
     <section id="ruling-panel" hidden aria-label="Ruling">
-      <div class="verdict-header">
-        <div>
-          <p class="score">Go-meter <strong><span id="score"></span>/100</strong></p>
-          <h3 id="verdict" tabindex="-1"></h3>
-        </div>
-      </div>
-      <div class="meter" id="go-meter" role="progressbar" aria-label="Go-meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-        <div id="meter-fill"></div>
-      </div>
+      <h3 id="verdict" tabindex="-1"></h3>
       <p id="court-reason"></p>
       <div class="ruling-quip">
         <div class="reaction-art" aria-hidden="true"></div>

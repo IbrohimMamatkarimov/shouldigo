@@ -108,9 +108,6 @@ button[type="submit"] {
 button[type="submit"]:hover:not(:disabled) { background: #154e40; }
 button:disabled { opacity: .55; cursor: default; }
 #app-error { color: var(--skip); margin: 12px 0 0; }
-.meter { height: 11px; background: #e8e9df; border-radius: 999px; overflow: hidden; }
-#meter-fill { height: 100%; width: 0; transition: width .25s ease; }
-.score { color: var(--muted); margin: 8px 0 0; }
 #verdict { margin: 10px 0 4px; }
 #reason { margin: 0; }
 .go { color: var(--go); }
@@ -134,9 +131,6 @@ button:disabled { opacity: .55; cursor: default; }
   .intro img { width: min(100%, 380px); margin-inline: auto; }
   .wide-only { display: none; }
 }
-@media (prefers-reduced-motion: reduce) {
-  #meter-fill { transition: none; }
-}
 
 .verdict-dialog {
   --reaction-paper: #e4eee1;
@@ -155,16 +149,10 @@ button:disabled { opacity: .55; cursor: default; }
 .verdict-dialog[data-reaction="attendance"] { --reaction-paper: #f9dfd1; --reaction-ink: #873f2d; }
 .verdict-dialog[data-reaction="maybe"] { --reaction-paper: #faedbd; --reaction-ink: #6c4c21; }
 .verdict-dialog[data-reaction="skip"] { --reaction-paper: #e5edf7; --reaction-ink: #365272; }
-.verdict-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 12px;
-  margin: 0 0 12px;
+#ruling-panel #verdict {
+  margin: 0;
+  font: 700 clamp(1.7rem, 7vw, 2.45rem)/1.08 Georgia, serif;
 }
-.verdict-header .score { margin: 0; font-size: .88rem; }
-.verdict-header .score strong { margin-left: 4px; color: var(--ink); font-variant-numeric: tabular-nums; }
-.verdict-header #verdict { margin: 2px 0 0; font-size: clamp(1.7rem, 7vw, 2.45rem); line-height: 1.08; }
 .close-verdict {
   flex: none;
   width: 38px;
@@ -231,21 +219,13 @@ button:disabled { opacity: .55; cursor: default; }
 .argument h3 { margin: 0 0 4px; font-size: .92rem; line-height: 1.15; }
 .argument ul { list-style: none; margin: 0; padding: 0; }
 .argument li + li { margin-top: 7px; }
-.argument-evidence {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: start;
-  gap: 6px;
-  line-height: 1.2;
-}
+.argument-evidence { line-height: 1.2; }
 .argument-evidence small { display: block; opacity: .85; }
-.argument-evidence strong { font-variant-numeric: tabular-nums; }
 .for-class { background: #e5efe2; color: #255341; }
 .for-rest { background: #f6e5da; color: #773d2c; }
 .case-evidence { border: 1px solid #ddd8ca; border-radius: 9px; padding: 7px 10px; margin: 10px 0; font-size: .89rem; }
 #evidence-list { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; margin: 8px 0; }
 #evidence-list dd { margin: 0; font-weight: 700; }
-#evidence-total { margin: 6px 0 0; color: var(--muted); }
 #court-reason { margin: 10px 0; font-size: .95rem; }
 .ruling-quip {
   display: grid;

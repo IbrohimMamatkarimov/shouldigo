@@ -2,19 +2,19 @@
 
 **Class Act · Computer Programming (4-CPR-10-386)**
 
-A C++ course project for students weighing attendance against class importance, their commute, sleep, instructor strictness, and weather. The app gives a score out of 100, a verdict, and a short message. [Try the live app](https://shouldigo-tawny.vercel.app/).
+A C++ course project for students weighing attendance against class importance, their commute, sleep, instructor strictness, and weather. The app gives a verdict and a short message. [Try the live app](https://shouldigo-tawny.vercel.app/).
 
 ## Try an example
 
-Select **Try the rainy-day example** to run this scenario, or enter **40% attendance**, **9/10 class importance**, **8/10 instructor strictness**, **3 hours of sleep**, **28 km**, and **Rainy**. The weighted score is 49. Since attendance is below 75%, the app displays **GO** and raises the Go-meter to **60/100**.
+Select **Try the rainy-day example** to run this scenario, or enter **40% attendance**, **9/10 class importance**, **8/10 instructor strictness**, **3 hours of sleep**, **28 km**, and **Rainy**. Since attendance is below 75%, the court rules **GO**.
 
-![The live app showing the example inputs and a GO verdict at 60 out of 100](docs/demo.webp)
+![Classroom Court showing the rainy-day arguments](docs/demo.webp)
 
 Click **Should I go today?** again to get a different line for the same verdict. Both versions use the C++ message bank in [`lines.cpp`](backend/src/lines.cpp).
 
 ## Classroom Court
 
-Each result opens a short hearing before the ruling. Both sides show points from the shared C++ scoring function. The full evidence lists all six inputs and the ruling explains any attendance override. Different combinations of weather, commute and class importance unlock four outfits for the judge. Discovered outfits are saved in the browser and can be worn again from the wardrobe.
+Each result opens a short hearing before the ruling. Both sides use the same C++ scoring rules. The full evidence lists all six inputs and the ruling explains any attendance override. Different combinations of weather, commute and class importance unlock four outfits for the judge. Discovered outfits are saved in the browser and can be worn again from the wardrobe.
 
 ## Run locally
 
@@ -44,7 +44,7 @@ The tests call the native C++ functions directly. They check the attendance over
 | [`backend/src/scoring.cpp`](backend/src/scoring.cpp) | Native C++ adapter that adds a message to the verdict |
 | [`backend/src/api.cpp`](backend/src/api.cpp) | Validates inputs and returns results as JSON |
 | [`backend/src/history.cpp`](backend/src/history.cpp) | Loads, saves, and clears the last 100 verdicts |
-| [`frontend/`](frontend/) | Form, Go-meter, verdict, and history display |
+| [`frontend/`](frontend/) | Form, Classroom Court, verdict, and history display |
 | [`web/decision.cpp`](web/decision.cpp) | Exposes the shared C++ rules to the browser through WebAssembly |
 | [`backend/tests/scoring_test.cpp`](backend/tests/scoring_test.cpp) | Six scoring and boundary checks |
 

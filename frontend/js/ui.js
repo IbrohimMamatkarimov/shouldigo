@@ -3,7 +3,6 @@ window.App = window.App || {};
 
 App.ui = (function () {
   const $ = (id) => document.getElementById(id);
-  const COLORS = { go: "var(--go)", maybe: "var(--maybe)", skip: "var(--skip)" };
 
   // Read the form into a plain "situation" object
   function readSituation(form) {
@@ -19,11 +18,7 @@ App.ui = (function () {
   }
 
   function showResult(r) {
-    $("score").textContent = r.score;
-    $("meter-fill").style.width = r.score + "%";
-    $("meter-fill").style.background = COLORS[r.type];
     $("verdict").textContent = r.verdict;
-    $("go-meter").setAttribute("aria-valuenow", r.score);
     $("verdict").className = r.type;
     $("reason").textContent = r.reason;
   }
@@ -38,7 +33,7 @@ App.ui = (function () {
       const li = document.createElement("li");
       const verdict = document.createElement("strong");
       verdict.className = r.type;
-      verdict.textContent = `[${r.score}] ${r.verdict}`;
+      verdict.textContent = r.verdict;
       const reason = document.createElement("small");
       reason.textContent = " " + r.reason;
       li.append(verdict, reason);

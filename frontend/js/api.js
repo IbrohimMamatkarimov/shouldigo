@@ -96,9 +96,9 @@ App.api = (function () {
     const scoring = await getScoring();
     const pointer = scoring.case_for_browser(...values);
     // Copy the values before the next call can reuse the WebAssembly buffer.
-    const [attendance, importance, strictness, sleep, distance, weather, total, base, override] =
+    const [attendance, importance, strictness, sleep, distance, weather, , , override] =
       new Float64Array(scoring.memory.buffer, pointer, 9);
-    return { attendance, importance, strictness, sleep, distance, weather, total, base, override };
+    return { attendance, importance, strictness, sleep, distance, weather, override };
   }
 
   async function decideInBrowser(situation) {
